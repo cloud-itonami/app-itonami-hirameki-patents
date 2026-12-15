@@ -1,0 +1,111 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-hirameki-patents
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.hiramekipatents.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-hirameki-patents")
+  (:iri-base "https://itonami.cloud/ns/hirameki-patents#")
+
+  (class :hirameki-patents/PatentRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:hirameki-patents/DomainGovernedArtifact])
+    (:primary-key :hirameki-patents/entityId)
+    (:required [:hirameki-patents/entityId :hirameki-patents/patentNumber :hirameki-patents/jurisdictionCode :hirameki-patents/title :hirameki-patents/abstractText :hirameki-patents/filingDate :hirameki-patents/grantDate])
+    (:invariant "Every PatentRecord must carry only public bibliographic metadata; no person-level inventor data may be stored (G6). Any record containing in")
+    (:meaning "Invariant enforcer"))
+
+  (class :hirameki-patents/CitationEdge
+    (:extends [:kotoba/Resource])
+    (:implements [:hirameki-patents/DomainGovernedArtifact])
+    (:primary-key :hirameki-patents/entityId)
+    (:required [:hirameki-patents/entityId :hirameki-patents/citingPatentId :hirameki-patents/citedPatentId :hirameki-patents/citationYear :hirameki-patents/citationSource :hirameki-patents/isVerified])
+    (:invariant "The corpus is a release map, never an FTO or infringement verdict (G1). No action may produce a legal conclusion about freedom-to-operate or")
+    (:meaning "Policy gate"))
+
+  (class :hirameki-patents/AssigneeEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:hirameki-patents/DomainGovernedArtifact])
+    (:primary-key :hirameki-patents/entityId)
+    (:required [:hirameki-patents/entityId :hirameki-patents/assigneeName :hirameki-patents/countryCode :hirameki-patents/patentCount :hirameki-patents/namedHhi :hirameki-patents/isCorporate])
+    (:invariant "Every CitationEdge must reference two existing PatentRecord entities. Orphan edges (referencing non-existent patents) must be flagged and qu")
+    (:meaning "Structural validator"))
+
+  (class :hirameki-patents/JurisdictionRegion
+    (:extends [:kotoba/Resource])
+    (:implements [:hirameki-patents/DomainGovernedArtifact])
+    (:primary-key :hirameki-patents/entityId)
+    (:required [:hirameki-patents/entityId :hirameki-patents/jurisdictionCode :hirameki-patents/jurisdictionName :hirameki-patents/patentCount :hirameki-patents/isActive :hirameki-patents/lastSyncDate])
+    (:invariant "The named-HHI across all AssigneeEntity records must remain below 0.02. If any single assignee's patent count exceeds the threshold, a revie")
+    (:meaning "Concentration monitor"))
+
+  (class :hirameki-patents/EpoCustodyNode
+    (:extends [:kotoba/Resource])
+    (:implements [:hirameki-patents/DomainGovernedArtifact])
+    (:primary-key :hirameki-patents/entityId)
+    (:required [:hirameki-patents/entityId :hirameki-patents/nodeId :hirameki-patents/ipfsCid :hirameki-patents/role :hirameki-patents/lastHeartbeat :hirameki-patents/isLive :hirameki-patents/proofHash])
+    (:invariant "A CorpusRelease may only be marked isPublished=true after at least one EpoCustodyNode with role='verifier' has recorded a matching proofHash")
+    (:meaning "Verification invariant"))
+
+  (class :hirameki-patents/CorpusRelease
+    (:extends [:kotoba/Resource])
+    (:implements [:hirameki-patents/DomainGovernedArtifact])
+    (:primary-key :hirameki-patents/entityId)
+    (:required [:hirameki-patents/entityId :hirameki-patents/releaseTag :hirameki-patents/releaseDate :hirameki-patents/totalPatents :hirameki-patents/totalCitationEdges :hirameki-patents/distinctCitedIds :hirameki-patents/frontierCount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A versioned release of the hirameki patent corpus, capturing the state of all patents, citations, and assignees at a point in time. Releases are citable, fetchable, and verifiable."))
+
+  (relation :hirameki-patents/attributedToAssignee
+    (:from :hirameki-patents/PatentRecord)
+    (:to :hirameki-patents/AssigneeEntity)
+    (:foreign-key :hirameki-patents/entityId))
+
+  (relation :hirameki-patents/issuedInJurisdiction
+    (:from :hirameki-patents/PatentRecord)
+    (:to :hirameki-patents/JurisdictionRegion)
+    (:foreign-key :hirameki-patents/entityId))
+
+  (relation :hirameki-patents/storedOnNode
+    (:from :hirameki-patents/CorpusRelease)
+    (:to :hirameki-patents/EpoCustodyNode)
+    (:foreign-key :hirameki-patents/entityId))
+
+  (relation :hirameki-patents/verifiedByNode
+    (:from :hirameki-patents/CorpusRelease)
+    (:to :hirameki-patents/EpoCustodyNode)
+    (:foreign-key :hirameki-patents/entityId))
+
+  (action :hirameki-patents/harvest-patent-record
+    (:target :hirameki-patents/PatentRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Ingest a new patent bibliographic record from a source journal (e.g. Google Patents) into the hirameki corpus, enforcing G6 (no person-level inventor data) and G1 (release-map-only"))
+
+  (action :hirameki-patents/register-citation-edge
+    (:target :hirameki-patents/CitationEdge)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Create a directed citation edge between two patent records, validating that both endpoints exist and that the edge does not duplicate an existing citation."))
+
+  (action :hirameki-patents/promote-frontier-patent
+    (:target :hirameki-patents/PatentRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Harvest a previously unharvested frontier patent (cited but not yet ingested) into the corpus, updating the frontier count and triggering downstream citation graph expansion."))
+
+  (action :hirameki-patents/publish-corpus-release
+    (:target :hirameki-patents/CorpusRelease)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Cut a new versioned release of the corpus, compute the manifest CID, and dispatch publication to the EPO custody tailnet nodes."))
+
+  (action :hirameki-patents/attest-custody-node
+    (:target :hirameki-patents/EpoCustodyNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a proof-of-custody attestation for an EPO custody node, verifying its IPFS manifest hash and tailnet liveness before accepting it as a verifier."))
+
+)
