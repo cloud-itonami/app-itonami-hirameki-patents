@@ -17,24 +17,32 @@ import type {
 
 export namespace JurisdictionRegion {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'jurisdictionCode'
-    | 'jurisdictionName'
-    | 'lastSyncDate'
+    | 'lastSyncedAt'
+    | 'ontologyVerificationState'
     | 'patentCount'
+    | 'regionCode'
+    | 'regionName'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly jurisdiction: $SingleLinkAccessor<PatentRecord>;
+    readonly issuingRegion: $SingleLinkAccessor<PatentRecord>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,33 +76,39 @@ export namespace JurisdictionRegion {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'LastSyncedAt'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly lastSyncedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'JurisdictionCode'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly jurisdictionCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'JurisdictionName'
-     */
-    readonly jurisdictionName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'LastSyncDate'
-     */
-    readonly lastSyncDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PatentCount'
      */
     readonly patentCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegionCode'
+     */
+    readonly regionCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegionName'
+     */
+    readonly regionName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface JurisdictionRegion extends $ObjectTypeDefinition {
     strictProps: JurisdictionRegion.StrictProps;
     requiredProps: 'entityId';
     apiName: 'JurisdictionRegion';
-    description: 'A patent jurisdiction (issuing office or regional body) represented in the corpus. Currently 10 jurisdictions are active, down from an earlier miscount of 20.';
+    description: 'A patent jurisdiction (e.g., US, JP, EP) with aggregate statistics.';
     displayName: 'Jurisdiction Region';
     icon: {
       type: 'blueprint';
@@ -146,18 +160,24 @@ export interface JurisdictionRegion extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      jurisdiction: $ObjectMetadata.Link<PatentRecord, false>;
+      issuingRegion: $ObjectMetadata.Link<PatentRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,33 +211,39 @@ export interface JurisdictionRegion extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'LastSyncedAt'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      lastSyncedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'JurisdictionCode'
+       *   display name: 'OntologyVerificationState'
        */
-      jurisdictionCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'JurisdictionName'
-       */
-      jurisdictionName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'LastSyncDate'
-       */
-      lastSyncDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PatentCount'
        */
       patentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegionCode'
+       */
+      regionCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegionName'
+       */
+      regionName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

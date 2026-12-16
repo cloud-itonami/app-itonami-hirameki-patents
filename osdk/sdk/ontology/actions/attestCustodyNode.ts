@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace attestCustodyNode {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    attestationDigest: {
+      displayName: 'AttestationDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,16 +53,10 @@ export namespace attestCustodyNode {
       nullable: false;
       type: 'string';
     };
-    ipfsCid: {
-      displayName: 'IpfsCid';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     isLive: {
       displayName: 'IsLive';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'boolean';
     };
     lastHeartbeat: {
@@ -65,16 +71,16 @@ export namespace attestCustodyNode {
       nullable: false;
       type: 'string';
     };
-    proofHash: {
-      displayName: 'ProofHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    role: {
-      displayName: 'Role';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -92,9 +98,13 @@ export namespace attestCustodyNode {
   };
 
   /**
-   * Record a proof-of-custody attestation for an EPO custody node, verifying its IPFS manifest hash and tailnet liveness before accepting it as a verifier.
+   * Record a cryptographic attestation from an EPO custody node verifying corpus integrity.
    */
   export interface Params {
+    readonly attestationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -105,17 +115,15 @@ export namespace attestCustodyNode {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly ipfsCid: ActionParam.PrimitiveType<'string'>;
-
-    readonly isLive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isLive: ActionParam.PrimitiveType<'boolean'>;
 
     readonly lastHeartbeat?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly nodeId: ActionParam.PrimitiveType<'string'>;
 
-    readonly proofHash?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly role: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +133,7 @@ export namespace attestCustodyNode {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a proof-of-custody attestation for an EPO custody node, verifying its IPFS manifest hash and tailnet liveness before accepting it as a verifier.
+     * Record a cryptographic attestation from an EPO custody node verifying corpus integrity.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: attestCustodyNode.Params,
@@ -140,30 +148,31 @@ export namespace attestCustodyNode {
 }
 
 /**
- * Record a proof-of-custody attestation for an EPO custody node, verifying its IPFS manifest hash and tailnet liveness before accepting it as a verifier.
+ * Record a cryptographic attestation from an EPO custody node verifying corpus integrity.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} attestationDigest
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} ipfsCid
- * @param {ActionParam.PrimitiveType<"boolean">} [isLive]
+ * @param {ActionParam.PrimitiveType<"boolean">} isLive
  * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeat]
  * @param {ActionParam.PrimitiveType<"string">} nodeId
- * @param {ActionParam.PrimitiveType<"string">} [proofHash]
- * @param {ActionParam.PrimitiveType<"string">} role
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface attestCustodyNode extends ActionDefinition<attestCustodyNode.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'attestCustodyNode';
-    description: 'Record a proof-of-custody attestation for an EPO custody node, verifying its IPFS manifest hash and tailnet liveness before accepting it as a verifier.';
+    description: 'Record a cryptographic attestation from an EPO custody node verifying corpus integrity.';
     displayName: 'Attest Custody Node';
     modifiedEntities: {
       EpoCustodyNode: {

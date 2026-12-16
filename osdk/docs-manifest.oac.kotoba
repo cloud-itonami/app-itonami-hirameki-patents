@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-hirameki-patents
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.hiramekipatents.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-hirameki-patents")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "PUBLISH.md")
+    (:md/role :doc)
+    (:md/bytes 3729)
+    (:md/sha256 "26ebbe18580e3ad6bdc97aded96dbb091d8c0143ff32eb5663664d565dbb73b3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 8137)
+    (:md/sha256 "27b7420da152c435e4a53ed0f8e29bc377ccca83f7a5eb6c03e2f850126c4c4e"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "epo/README.md")
+    (:md/role :readme)
+    (:md/bytes 4891)
+    (:md/sha256 "492284931137216f043547e6898a570fc7a89a63488d861c387db7aa35222074"))
+
+)

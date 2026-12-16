@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-hirameki-patents under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,7 +128,7 @@ export const objPatentRecord = defineObject({
   apiName: "PatentRecord",
   displayName: "Patent Record",
   pluralDisplayName: "Patent Records",
-  description: "A bibliographic patent entry harvested or curated into the hirameki corpus. Each record carries only public bibliographic metadata — no person-level inventor data (G6 invariant).",
+  description: "A bibliographic patent record harvested from public registries, containing no person-level inventor data.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -94,12 +138,15 @@ export const objPatentRecord = defineObject({
     jurisdictionCode: str(),
     title: str(),
     abstractText: str(),
-    filingDate: ts(),
-    grantDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    publicationDate: ts(),
+    harvestedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,21 +156,23 @@ export const objCitationEdge = defineObject({
   apiName: "CitationEdge",
   displayName: "Citation Edge",
   pluralDisplayName: "Citation Edges",
-  description: "A directed edge in the citation graph connecting a citing patent to a cited patent. The corpus contains 2,448 such edges across 1,945 distinct cited identifiers.",
+  description: "A directed edge in the citation graph connecting a citing patent to a cited patent.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    citingPatentId: str(),
-    citedPatentId: str(),
-    citationYear: int(),
-    citationSource: str(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    citingPatentNumber: str(),
+    citedPatentNumber: str(),
+    citationDate: ts(),
+    isFrontierCitation: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -133,7 +182,7 @@ export const objAssigneeEntity = defineObject({
   apiName: "AssigneeEntity",
   displayName: "Assignee Entity",
   pluralDisplayName: "Assignee Entitys",
-  description: "A named corporate or institutional assignee appearing in the patent corpus. The corpus tracks 292 named assignees with a named-HHI of 0.013, ensuring no single entity dominates.",
+  description: "A named corporate or institutional assignee appearing in patent records.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -142,12 +191,14 @@ export const objAssigneeEntity = defineObject({
     assigneeName: str(),
     countryCode: str(),
     patentCount: int(),
-    namedHhi: dbl(),
-    isCorporate: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    hhiScore: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -157,21 +208,23 @@ export const objJurisdictionRegion = defineObject({
   apiName: "JurisdictionRegion",
   displayName: "Jurisdiction Region",
   pluralDisplayName: "Jurisdiction Regions",
-  description: "A patent jurisdiction (issuing office or regional body) represented in the corpus. Currently 10 jurisdictions are active, down from an earlier miscount of 20.",
+  description: "A patent jurisdiction (e.g., US, JP, EP) with aggregate statistics.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    jurisdictionCode: str(),
-    jurisdictionName: str(),
+    regionCode: str(),
+    regionName: str(),
     patentCount: int(),
-    isActive: bool(),
-    lastSyncDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastSyncedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -181,22 +234,23 @@ export const objEpoCustodyNode = defineObject({
   apiName: "EpoCustodyNode",
   displayName: "EPO Custody Node",
   pluralDisplayName: "EPO Custody Nodes",
-  description: "An EPO (European Patent Office) custody node in the distributed tailnet that stores, verifies, and publishes patent corpus artifacts via IPFS.",
+  description: "A custody node in the EPO IPFS network responsible for verifying and attesting corpus integrity.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     nodeId: str(),
-    ipfsCid: str(),
-    role: str(),
-    lastHeartbeat: ts(),
+    attestationDigest: str(),
     isLive: bool(),
-    proofHash: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastHeartbeat: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -206,124 +260,172 @@ export const objCorpusRelease = defineObject({
   apiName: "CorpusRelease",
   displayName: "Corpus Release",
   pluralDisplayName: "Corpus Releases",
-  description: "A versioned release of the hirameki patent corpus, capturing the state of all patents, citations, and assignees at a point in time. Releases are citable, fetchable, and verifiable.",
+  description: "A versioned release of the patent corpus, citable and verifiable independently of the producing code.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     releaseTag: str(),
-    releaseDate: ts(),
+    publishedAt: ts(),
     totalPatents: int(),
     totalCitationEdges: int(),
-    distinctCitedIds: int(),
-    frontierCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isPublished: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkAttributedToAssignee = defineLink({
-  apiName: "attributedToAssignee",
+export const linkHasCitationEdge = defineLink({
+  apiName: "hasCitationEdge",
   one: {
     object: objPatentRecord,
     metadata: {
-      apiName: "patents",
-      displayName: "patents",
-      pluralDisplayName: "patents",
+      apiName: "citationEdges",
+      displayName: "citationEdges",
+      pluralDisplayName: "citationEdges",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCitationEdge,
+    metadata: {
+      apiName: "sourcePatent",
+      displayName: "sourcePatent",
+      pluralDisplayName: "sourcePatent",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkAssignedToEntity = defineLink({
+  apiName: "assignedToEntity",
+  one: {
+    object: objPatentRecord,
+    metadata: {
+      apiName: "patentsByAssignee",
+      displayName: "patentsByAssignee",
+      pluralDisplayName: "patentsByAssignee",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objAssigneeEntity,
     metadata: {
-      apiName: "assignee",
-      displayName: "assignee",
-      pluralDisplayName: "assignee",
+      apiName: "assignedPatents",
+      displayName: "assignedPatents",
+      pluralDisplayName: "assignedPatents",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkIssuedInJurisdiction = defineLink({
-  apiName: "issuedInJurisdiction",
+export const linkIssuedInRegion = defineLink({
+  apiName: "issuedInRegion",
   one: {
     object: objPatentRecord,
     metadata: {
-      apiName: "patentsViaIssuedInJurisdiction",
-      displayName: "patentsViaIssuedInJurisdiction",
-      pluralDisplayName: "patentsViaIssuedInJurisdiction",
+      apiName: "patentsInRegion",
+      displayName: "patentsInRegion",
+      pluralDisplayName: "patentsInRegion",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objJurisdictionRegion,
     metadata: {
-      apiName: "jurisdiction",
-      displayName: "jurisdiction",
-      pluralDisplayName: "jurisdiction",
+      apiName: "issuingRegion",
+      displayName: "issuingRegion",
+      pluralDisplayName: "issuingRegion",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkStoredOnNode = defineLink({
-  apiName: "storedOnNode",
+export const linkAttestedByNode = defineLink({
+  apiName: "attestedByNode",
   one: {
     object: objCorpusRelease,
     metadata: {
-      apiName: "releases",
-      displayName: "releases",
-      pluralDisplayName: "releases",
+      apiName: "attestingNodes",
+      displayName: "attestingNodes",
+      pluralDisplayName: "attestingNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objEpoCustodyNode,
     metadata: {
-      apiName: "node",
-      displayName: "node",
-      pluralDisplayName: "node",
+      apiName: "attestedRelease",
+      displayName: "attestedRelease",
+      pluralDisplayName: "attestedRelease",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkVerifiedByNode = defineLink({
-  apiName: "verifiedByNode",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "hiramekiPatentsToRepositoryAnchor",
   one: {
-    object: objCorpusRelease,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "verifiedReleases",
-      displayName: "verifiedReleases",
-      pluralDisplayName: "verifiedReleases",
+      apiName: "hiramekiPatentsGovernedRecords",
+      displayName: "hiramekiPatentsGovernedRecords",
+      pluralDisplayName: "hiramekiPatentsGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objEpoCustodyNode,
+    object: objPatentRecord,
     metadata: {
-      apiName: "verifierNode",
-      displayName: "verifierNode",
-      pluralDisplayName: "verifierNode",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "hiramekiPatentsToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "hiramekiPatentsDomainItems",
+      displayName: "hiramekiPatentsDomainItems",
+      pluralDisplayName: "hiramekiPatentsDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPatentRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionHarvestPatentRecord = defineCreateObjectAction({
   objectType: objPatentRecord,
   apiName: "harvest-patent-record",
   displayName: "Harvest Patent Record",
-  description: "Ingest a new patent bibliographic record from a source journal (e.g. Google Patents) into the hirameki corpus, enforcing G6 (no person-level inventor data) and G1 (release-map-only",
+  description: "Ingest a new patent bibliographic record from a public registry source into the corpus.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -342,13 +444,13 @@ export const actionRegisterCitationEdge = defineCreateObjectAction({
   objectType: objCitationEdge,
   apiName: "register-citation-edge",
   displayName: "Register Citation Edge",
-  description: "Create a directed citation edge between two patent records, validating that both endpoints exist and that the edge does not duplicate an existing citation.",
+  description: "Record a directed citation relationship between two patent records in the citation graph.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    citingPatentId: reqStr(),
-    citedPatentId: reqStr(),
-    citationYear: reqInt(),
+    citingPatentNumber: reqStr(),
+    citedPatentNumber: reqStr(),
+    citationDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -361,7 +463,7 @@ export const actionPromoteFrontierPatent = defineCreateObjectAction({
   objectType: objPatentRecord,
   apiName: "promote-frontier-patent",
   displayName: "Promote Frontier Patent",
-  description: "Harvest a previously unharvested frontier patent (cited but not yet ingested) into the corpus, updating the frontier count and triggering downstream citation graph expansion.",
+  description: "Transition a frontier patent from unharvested status to fully harvested with complete bibliographic data.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
@@ -376,17 +478,17 @@ export const actionPromoteFrontierPatent = defineCreateObjectAction({
   },
 });
 
-export const actionPublishCorpusRelease = defineCreateObjectAction({
-  objectType: objCorpusRelease,
-  apiName: "publish-corpus-release",
-  displayName: "Publish Corpus Release",
-  description: "Cut a new versioned release of the corpus, compute the manifest CID, and dispatch publication to the EPO custody tailnet nodes.",
+export const actionAttestCustodyNode = defineCreateObjectAction({
+  objectType: objEpoCustodyNode,
+  apiName: "attest-custody-node",
+  displayName: "Attest Custody Node",
+  description: "Record a cryptographic attestation from an EPO custody node verifying corpus integrity.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    releaseTag: reqStr(),
-    releaseDate: reqTs(),
-    totalPatents: reqInt(),
+    nodeId: reqStr(),
+    attestationDigest: reqStr(),
+    isLive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -395,17 +497,17 @@ export const actionPublishCorpusRelease = defineCreateObjectAction({
   },
 });
 
-export const actionAttestCustodyNode = defineCreateObjectAction({
-  objectType: objEpoCustodyNode,
-  apiName: "attest-custody-node",
-  displayName: "Attest Custody Node",
-  description: "Record a proof-of-custody attestation for an EPO custody node, verifying its IPFS manifest hash and tailnet liveness before accepting it as a verifier.",
+export const actionPublishCorpusRelease = defineCreateObjectAction({
+  objectType: objCorpusRelease,
+  apiName: "publish-corpus-release",
+  displayName: "Publish Corpus Release",
+  description: "Finalize and publish a versioned corpus release with validation digest and custody attestations.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    nodeId: reqStr(),
-    ipfsCid: reqStr(),
-    role: reqStr(),
+    releaseTag: reqStr(),
+    publishedAt: reqTs(),
+    totalPatents: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

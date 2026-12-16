@@ -18,20 +18,22 @@ import type {
 export namespace AssigneeEntity {
   export type PropertyKeys =
     | 'assigneeName'
+    | 'canonicalTargetId'
     | 'countryCode'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isCorporate'
-    | 'namedHhi'
+    | 'hhiScore'
+    | 'ontologyVerificationState'
     | 'patentCount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assignee: $SingleLinkAccessor<PatentRecord>;
+    readonly assignedPatents: $SingleLinkAccessor<PatentRecord>;
   }
 
   export interface Props {
@@ -41,6 +43,12 @@ export namespace AssigneeEntity {
      *   display name: 'AssigneeName'
      */
     readonly assigneeName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +88,27 @@ export namespace AssigneeEntity {
     /**
      *   property status: active
      *
-     *   display name: 'IsCorporate'
+     *   display name: 'HhiScore'
      */
-    readonly isCorporate: $PropType['boolean'] | undefined;
+    readonly hhiScore: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'NamedHhi'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly namedHhi: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PatentCount'
      */
     readonly patentCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +151,7 @@ export interface AssigneeEntity extends $ObjectTypeDefinition {
     strictProps: AssigneeEntity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AssigneeEntity';
-    description: 'A named corporate or institutional assignee appearing in the patent corpus. The corpus tracks 292 named assignees with a named-HHI of 0.013, ensuring no single entity dominates.';
+    description: 'A named corporate or institutional assignee appearing in patent records.';
     displayName: 'Assignee Entity';
     icon: {
       type: 'blueprint';
@@ -146,13 +160,13 @@ export interface AssigneeEntity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assignee: $ObjectMetadata.Link<PatentRecord, false>;
+      assignedPatents: $ObjectMetadata.Link<PatentRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,6 +178,12 @@ export interface AssigneeEntity extends $ObjectTypeDefinition {
        *   display name: 'AssigneeName'
        */
       assigneeName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +223,27 @@ export interface AssigneeEntity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsCorporate'
+       *   display name: 'HhiScore'
        */
-      isCorporate: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hhiScore: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'NamedHhi'
+       *   display name: 'OntologyVerificationState'
        */
-      namedHhi: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PatentCount'
        */
       patentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

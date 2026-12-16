@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { PatentRecord } from './PatentRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,46 +17,50 @@ import type {
 
 export namespace CitationEdge {
   export type PropertyKeys =
-    | 'citationSource'
-    | 'citationYear'
-    | 'citedPatentId'
-    | 'citingPatentId'
+    | 'canonicalTargetId'
+    | 'citationDate'
+    | 'citedPatentNumber'
+    | 'citingPatentNumber'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
+    | 'isFrontierCitation'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
-  export type Links = {};
+  export interface Links {
+    readonly sourcePatent: $SingleLinkAccessor<PatentRecord>;
+  }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CitationSource'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly citationSource: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CitationYear'
+     *   display name: 'CitationDate'
      */
-    readonly citationYear: $PropType['integer'] | undefined;
+    readonly citationDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CitedPatentId'
+     *   display name: 'CitedPatentNumber'
      */
-    readonly citedPatentId: $PropType['string'] | undefined;
+    readonly citedPatentNumber: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CitingPatentId'
+     *   display name: 'CitingPatentNumber'
      */
-    readonly citingPatentId: $PropType['string'] | undefined;
+    readonly citingPatentNumber: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +94,21 @@ export namespace CitationEdge {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'IsFrontierCitation'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly isFrontierCitation: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +151,7 @@ export interface CitationEdge extends $ObjectTypeDefinition {
     strictProps: CitationEdge.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CitationEdge';
-    description: 'A directed edge in the citation graph connecting a citing patent to a cited patent. The corpus contains 2,448 such edges across 1,945 distinct cited identifiers.';
+    description: 'A directed edge in the citation graph connecting a citing patent to a cited patent.';
     displayName: 'Citation Edge';
     icon: {
       type: 'blueprint';
@@ -143,12 +160,14 @@ export interface CitationEdge extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
-    links: {};
+    links: {
+      sourcePatent: $ObjectMetadata.Link<PatentRecord, false>;
+    };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
@@ -156,27 +175,27 @@ export interface CitationEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CitationSource'
+       *   display name: 'CanonicalTargetId'
        */
-      citationSource: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CitationYear'
+       *   display name: 'CitationDate'
        */
-      citationYear: $PropertyDef<'integer', 'nullable', 'single'>;
+      citationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CitedPatentId'
+       *   display name: 'CitedPatentNumber'
        */
-      citedPatentId: $PropertyDef<'string', 'nullable', 'single'>;
+      citedPatentNumber: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CitingPatentId'
+       *   display name: 'CitingPatentNumber'
        */
-      citingPatentId: $PropertyDef<'string', 'nullable', 'single'>;
+      citingPatentNumber: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -210,9 +229,21 @@ export interface CitationEdge extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'IsFrontierCitation'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isFrontierCitation: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
