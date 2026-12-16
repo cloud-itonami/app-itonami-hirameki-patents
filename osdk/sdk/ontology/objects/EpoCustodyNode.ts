@@ -17,26 +17,38 @@ import type {
 
 export namespace EpoCustodyNode {
   export type PropertyKeys =
+    | 'attestationDigest'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'ipfsCid'
     | 'isLive'
     | 'lastHeartbeat'
     | 'nodeId'
-    | 'proofHash'
-    | 'role'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly node: $SingleLinkAccessor<CorpusRelease>;
-    readonly verifierNode: $SingleLinkAccessor<CorpusRelease>;
+    readonly attestedRelease: $SingleLinkAccessor<CorpusRelease>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AttestationDigest'
+     */
+    readonly attestationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -70,12 +82,6 @@ export namespace EpoCustodyNode {
     /**
      *   property status: active
      *
-     *   display name: 'IpfsCid'
-     */
-    readonly ipfsCid: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IsLive'
      */
     readonly isLive: $PropType['boolean'] | undefined;
@@ -94,15 +100,15 @@ export namespace EpoCustodyNode {
     /**
      *   property status: active
      *
-     *   display name: 'ProofHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly proofHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Role'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly role: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -145,7 +151,7 @@ export interface EpoCustodyNode extends $ObjectTypeDefinition {
     strictProps: EpoCustodyNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EpoCustodyNode';
-    description: 'An EPO (European Patent Office) custody node in the distributed tailnet that stores, verifies, and publishes patent corpus artifacts via IPFS.';
+    description: 'A custody node in the EPO IPFS network responsible for verifying and attesting corpus integrity.';
     displayName: 'EPO Custody Node';
     icon: {
       type: 'blueprint';
@@ -154,19 +160,30 @@ export interface EpoCustodyNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      node: $ObjectMetadata.Link<CorpusRelease, false>;
-      verifierNode: $ObjectMetadata.Link<CorpusRelease, false>;
+      attestedRelease: $ObjectMetadata.Link<CorpusRelease, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AttestationDigest'
+       */
+      attestationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,12 +217,6 @@ export interface EpoCustodyNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IpfsCid'
-       */
-      ipfsCid: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IsLive'
        */
       isLive: $PropertyDef<'boolean', 'nullable', 'single'>;
@@ -224,15 +235,15 @@ export interface EpoCustodyNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProofHash'
+       *   display name: 'OntologyVerificationState'
        */
-      proofHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Role'
+       *   display name: 'RepositoryAnchorId'
        */
-      role: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

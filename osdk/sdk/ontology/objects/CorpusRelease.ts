@@ -17,38 +17,39 @@ import type {
 
 export namespace CorpusRelease {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'distinctCitedIds'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'frontierCount'
     | 'governanceStatus'
-    | 'releaseDate'
+    | 'isPublished'
+    | 'ontologyVerificationState'
+    | 'publishedAt'
     | 'releaseTag'
+    | 'repositoryAnchorId'
     | 'totalCitationEdges'
     | 'totalPatents'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly releases: EpoCustodyNode.ObjectSet;
-    readonly verifiedReleases: EpoCustodyNode.ObjectSet;
+    readonly attestingNodes: EpoCustodyNode.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DistinctCitedIds'
+     *   display name: 'CreatedAt'
      */
-    readonly distinctCitedIds: $PropType['integer'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -70,27 +71,39 @@ export namespace CorpusRelease {
     /**
      *   property status: active
      *
-     *   display name: 'FrontierCount'
-     */
-    readonly frontierCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ReleaseDate'
+     *   display name: 'IsPublished'
      */
-    readonly releaseDate: $PropType['timestamp'] | undefined;
+    readonly isPublished: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublishedAt'
+     */
+    readonly publishedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ReleaseTag'
      */
     readonly releaseTag: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -145,7 +158,7 @@ export interface CorpusRelease extends $ObjectTypeDefinition {
     strictProps: CorpusRelease.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CorpusRelease';
-    description: 'A versioned release of the hirameki patent corpus, capturing the state of all patents, citations, and assignees at a point in time. Releases are citable, fetchable, and verifiable.';
+    description: 'A versioned release of the patent corpus, citable and verifiable independently of the producing code.';
     displayName: 'Corpus Release';
     icon: {
       type: 'blueprint';
@@ -154,14 +167,13 @@ export interface CorpusRelease extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      releases: $ObjectMetadata.Link<EpoCustodyNode, true>;
-      verifiedReleases: $ObjectMetadata.Link<EpoCustodyNode, true>;
+      attestingNodes: $ObjectMetadata.Link<EpoCustodyNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,15 +182,15 @@ export interface CorpusRelease extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DistinctCitedIds'
+       *   display name: 'CreatedAt'
        */
-      distinctCitedIds: $PropertyDef<'integer', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +212,39 @@ export interface CorpusRelease extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FrontierCount'
-       */
-      frontierCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ReleaseDate'
+       *   display name: 'IsPublished'
        */
-      releaseDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isPublished: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublishedAt'
+       */
+      publishedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ReleaseTag'
        */
       releaseTag: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

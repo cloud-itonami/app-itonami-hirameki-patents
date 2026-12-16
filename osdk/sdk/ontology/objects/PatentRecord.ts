@@ -1,8 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { CitationEdge } from './CitationEdge.js';
 import type { AssigneeEntity } from './AssigneeEntity.js';
 import type { JurisdictionRegion } from './JurisdictionRegion.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,22 +22,28 @@ import type {
 export namespace PatentRecord {
   export type PropertyKeys =
     | 'abstractText'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'filingDate'
     | 'governanceStatus'
-    | 'grantDate'
+    | 'harvestedAt'
     | 'jurisdictionCode'
+    | 'ontologyVerificationState'
     | 'patentNumber'
+    | 'publicationDate'
+    | 'repositoryAnchorId'
     | 'title'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly patents: AssigneeEntity.ObjectSet;
-    readonly patentsViaIssuedInJurisdiction: JurisdictionRegion.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly citationEdges: CitationEdge.ObjectSet;
+    readonly patentsByAssignee: AssigneeEntity.ObjectSet;
+    readonly patentsInRegion: JurisdictionRegion.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
@@ -44,6 +53,12 @@ export namespace PatentRecord {
      *   display name: 'AbstractText'
      */
     readonly abstractText: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -71,21 +86,15 @@ export namespace PatentRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FilingDate'
-     */
-    readonly filingDate: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'GrantDate'
+     *   display name: 'HarvestedAt'
      */
-    readonly grantDate: $PropType['timestamp'] | undefined;
+    readonly harvestedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -95,9 +104,27 @@ export namespace PatentRecord {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PatentNumber'
      */
     readonly patentNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PublicationDate'
+     */
+    readonly publicationDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +173,7 @@ export interface PatentRecord extends $ObjectTypeDefinition {
     strictProps: PatentRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PatentRecord';
-    description: 'A bibliographic patent entry harvested or curated into the hirameki corpus. Each record carries only public bibliographic metadata — no person-level inventor data (G6 invariant).';
+    description: 'A bibliographic patent record harvested from public registries, containing no person-level inventor data.';
     displayName: 'Patent Record';
     icon: {
       type: 'blueprint';
@@ -155,14 +182,17 @@ export interface PatentRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      patents: $ObjectMetadata.Link<AssigneeEntity, true>;
-      patentsViaIssuedInJurisdiction: $ObjectMetadata.Link<JurisdictionRegion, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      citationEdges: $ObjectMetadata.Link<CitationEdge, true>;
+      patentsByAssignee: $ObjectMetadata.Link<AssigneeEntity, true>;
+      patentsInRegion: $ObjectMetadata.Link<JurisdictionRegion, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,6 +204,12 @@ export interface PatentRecord extends $ObjectTypeDefinition {
        *   display name: 'AbstractText'
        */
       abstractText: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,21 +237,15 @@ export interface PatentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FilingDate'
-       */
-      filingDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'GrantDate'
+       *   display name: 'HarvestedAt'
        */
-      grantDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      harvestedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,9 +255,27 @@ export interface PatentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PatentNumber'
        */
       patentNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PublicationDate'
+       */
+      publicationDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

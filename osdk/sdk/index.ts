@@ -15,7 +15,9 @@ export {
   CitationEdge,
   CorpusRelease,
   EpoCustodyNode,
+  RepositoryAnchor,
   JurisdictionRegion,
+  SekaiShushuDomain,
   PatentRecord,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

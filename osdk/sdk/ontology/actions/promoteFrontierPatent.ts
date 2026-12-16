@@ -17,6 +17,12 @@ export namespace promoteFrontierPatent {
       nullable: true;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,20 +47,14 @@ export namespace promoteFrontierPatent {
       nullable: false;
       type: 'string';
     };
-    filingDate: {
-      displayName: 'FilingDate';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    grantDate: {
-      displayName: 'GrantDate';
+    harvestedAt: {
+      displayName: 'HarvestedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -65,10 +65,28 @@ export namespace promoteFrontierPatent {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     patentNumber: {
       displayName: 'PatentNumber';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    publicationDate: {
+      displayName: 'PublicationDate';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     title: {
@@ -92,10 +110,12 @@ export namespace promoteFrontierPatent {
   };
 
   /**
-   * Harvest a previously unharvested frontier patent (cited but not yet ingested) into the corpus, updating the frontier count and triggering downstream citation graph expansion.
+   * Transition a frontier patent from unharvested status to fully harvested with complete bibliographic data.
    */
   export interface Params {
     readonly abstractText?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,15 +125,19 @@ export namespace promoteFrontierPatent {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly filingDate?: ActionParam.PrimitiveType<'timestamp'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grantDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly harvestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly jurisdictionCode: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly patentNumber: ActionParam.PrimitiveType<'string'>;
+
+    readonly publicationDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly title: ActionParam.PrimitiveType<'string'>;
 
@@ -125,7 +149,7 @@ export namespace promoteFrontierPatent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Harvest a previously unharvested frontier patent (cited but not yet ingested) into the corpus, updating the frontier count and triggering downstream citation graph expansion.
+     * Transition a frontier patent from unharvested status to fully harvested with complete bibliographic data.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteFrontierPatent.Params,
@@ -140,22 +164,25 @@ export namespace promoteFrontierPatent {
 }
 
 /**
- * Harvest a previously unharvested frontier patent (cited but not yet ingested) into the corpus, updating the frontier count and triggering downstream citation graph expansion.
+ * Transition a frontier patent from unharvested status to fully harvested with complete bibliographic data.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [abstractText]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"timestamp">} [filingDate]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [grantDate]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [harvestedAt]
  * @param {ActionParam.PrimitiveType<"string">} jurisdictionCode
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} patentNumber
+ * @param {ActionParam.PrimitiveType<"timestamp">} [publicationDate]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} title
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -163,7 +190,7 @@ export namespace promoteFrontierPatent {
 export interface promoteFrontierPatent extends ActionDefinition<promoteFrontierPatent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteFrontierPatent';
-    description: 'Harvest a previously unharvested frontier patent (cited but not yet ingested) into the corpus, updating the frontier count and triggering downstream citation graph expansion.';
+    description: 'Transition a frontier patent from unharvested status to fully harvested with complete bibliographic data.';
     displayName: 'Promote Frontier Patent';
     modifiedEntities: {
       PatentRecord: {

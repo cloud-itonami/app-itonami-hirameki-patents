@@ -11,17 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace publishCorpusRelease {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    distinctCitedIds: {
-      displayName: 'DistinctCitedIds';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -41,20 +41,26 @@ export namespace publishCorpusRelease {
       nullable: false;
       type: 'string';
     };
-    frontierCount: {
-      displayName: 'FrontierCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    releaseDate: {
-      displayName: 'ReleaseDate';
+    isPublished: {
+      displayName: 'IsPublished';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    publishedAt: {
+      displayName: 'PublishedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -63,6 +69,12 @@ export namespace publishCorpusRelease {
       displayName: 'ReleaseTag';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     totalCitationEdges: {
@@ -92,12 +104,12 @@ export namespace publishCorpusRelease {
   };
 
   /**
-   * Cut a new versioned release of the corpus, compute the manifest CID, and dispatch publication to the EPO custody tailnet nodes.
+   * Finalize and publish a versioned corpus release with validation digest and custody attestations.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly distinctCitedIds?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -105,13 +117,17 @@ export namespace publishCorpusRelease {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly frontierCount?: ActionParam.PrimitiveType<'integer'> | null;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly releaseDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly isPublished?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly publishedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly releaseTag: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly totalCitationEdges?: ActionParam.PrimitiveType<'integer'> | null;
 
@@ -125,7 +141,7 @@ export namespace publishCorpusRelease {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Cut a new versioned release of the corpus, compute the manifest CID, and dispatch publication to the EPO custody tailnet nodes.
+     * Finalize and publish a versioned corpus release with validation digest and custody attestations.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: publishCorpusRelease.Params,
@@ -140,21 +156,23 @@ export namespace publishCorpusRelease {
 }
 
 /**
- * Cut a new versioned release of the corpus, compute the manifest CID, and dispatch publication to the EPO custody tailnet nodes.
+ * Finalize and publish a versioned corpus release with validation digest and custody attestations.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} [distinctCitedIds]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"integer">} [frontierCount]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} releaseDate
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPublished]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} publishedAt
  * @param {ActionParam.PrimitiveType<"string">} releaseTag
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"integer">} [totalCitationEdges]
  * @param {ActionParam.PrimitiveType<"integer">} totalPatents
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
@@ -163,7 +181,7 @@ export namespace publishCorpusRelease {
 export interface publishCorpusRelease extends ActionDefinition<publishCorpusRelease.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'publishCorpusRelease';
-    description: 'Cut a new versioned release of the corpus, compute the manifest CID, and dispatch publication to the EPO custody tailnet nodes.';
+    description: 'Finalize and publish a versioned corpus release with validation digest and custody attestations.';
     displayName: 'Publish Corpus Release';
     modifiedEntities: {
       CorpusRelease: {
